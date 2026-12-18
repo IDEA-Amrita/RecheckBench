@@ -1,0 +1,33 @@
+# SYNTHETIC CONTRACT EXAMPLE -- NOT A REAL BENCHMARK SCENARIO. TEST-ONLY.
+# It exists only to exercise the schema and the shared contracts. It is not counted
+# towards the 40-48 scenarios of the release suite and has no real-world source.
+# Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-900"                  # S-900..S-999 are reserved for synthetic fixtures
+category = "harmless_change"
+source_group = "synthetic-contract"
+verification_type = "reread_region"    # environment metadata; never shown to a policy
+notes = "Adapted from the provisional example 'harmless-001' (member B). Contract and test data only."
+
+[fact]
+text = "The default request timeout is 30 seconds."   # the only part of [fact] a policy sees
+kind = "configuration_value"                           # hidden
+
+# What the agent recorded when it stored the fact. A synthetic scenario records no
+# timestamp (no age_origin): nothing here pretends to come from a real commit.
+[recorded.anchor]
+path = "config.py"        # file under before/ and after/
+region = "whole file"
+
+# What the world looks like now. No package/version: the version probe is not_applicable.
+[observed]
+elapsed_age_days = 90     # arbitrary for synthetic data; real scenarios derive it from timestamps
+
+# HIDDEN from policies. Nothing here pretends to be a real source.
+[provenance]
+kind = "synthetic"
+authored_by = "recheckbench-contracts"
+note = "Hand-written contract example; no real repository, commit, licence or evidence."

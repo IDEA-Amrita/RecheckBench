@@ -23,9 +23,11 @@ recheckbench = "recheckbench.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+# Fixture directories are data, not Python packages.
+namespaces = false
 
 [tool.setuptools.package-data]
-recheckbench = ["py.typed"]
+recheckbench = ["py.typed", "fixtures/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

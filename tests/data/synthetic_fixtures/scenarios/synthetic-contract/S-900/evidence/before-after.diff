@@ -1,0 +1,6 @@
+--- before/config.py
++++ after/config.py
+@@ -1 +1,3 @@
++"""Request settings."""
++
+ DEFAULT_TIMEOUT_SECONDS = 30
