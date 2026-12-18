@@ -1,0 +1,10 @@
+# SYNTHETIC / TEST-ONLY. This is NOT independently reviewed benchmark ground truth.
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+schema_version = 1
+scenario_id = "S-900"
+still_valid = true
+rationale = "after/config.py only adds a module docstring; DEFAULT_TIMEOUT_SECONDS is still 30."
+method = "By construction (synthetic example). No human review was performed."
+review_status = "synthetic"
+evidence_refs = ["evidence/before-after.diff"]
+verified_by = []

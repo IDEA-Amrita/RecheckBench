@@ -1,0 +1,9 @@
+# Benchmark fixtures are byte-exact. Raw-byte hashes (the Content Hash policy) and the
+# manifest checksums break if git rewrites line endings on checkout (risk R-06), so
+# every file under a fixtures tree is marked "-text": no end-of-line conversion and
+# no text normalisation, whatever core.autocrlf says. Files stay diffable.
+#
+# The release fixtures (see src/recheckbench/fixtures/README.md):
+src/recheckbench/fixtures/** -text
+# Synthetic fixtures used by the contract tests:
+tests/data/** -text
