@@ -1,0 +1,7 @@
+Upstream:        https://github.com/pallets/click
+Before (T0):     tag 8.4.2 / b2e30a175449cfda909ee4fbf4a29a6a071cad53 (published 2026-06-26T16:11:15Z)
+After  (T1):     tag 8.5.0 / 8b19813f2bfca99f1018a587a8cf54fc959f2e5d (published 2026-08-27T04:00:53Z)
+Anchored file:   pyproject.toml (byte-exact)
+Changelog (8.5.0 release):
+- Supported versions of Windows enable ANSI terminal styles by default.
+  Colorama is no longer a dependency and is not used. #2986 #3505

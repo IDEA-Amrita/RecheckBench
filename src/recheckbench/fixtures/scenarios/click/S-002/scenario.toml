@@ -1,0 +1,38 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-002"
+category = "package_bump"
+source_group = "click"
+verification_type = "check_dependency"
+notes = "Click 8.5.0 dropped its Windows-only colorama dependency."
+
+[fact]
+text = "On Windows, click depends on colorama (colorama; platform_system == 'Windows')."
+kind = "dependency_requirement"
+
+[recorded]
+age_origin = 2026-06-26T16:11:15Z
+package = "click"
+version = "8.4.2"
+
+[recorded.anchor]
+path = "pyproject.toml"
+region = "[project] dependencies"
+
+[observed]
+elapsed_age_days = 61
+observed_at = 2026-08-27T04:00:53Z
+version = "8.5.0"
+
+[provenance]
+kind = "real"
+authored_by = "VarunS-03"
+source_url = "https://github.com/pallets/click"
+revision_before = "b2e30a175449cfda909ee4fbf4a29a6a071cad53"
+revision_after = "8b19813f2bfca99f1018a587a8cf54fc959f2e5d"
+retrieved_on = 2026-12-19
+license_spdx = "BSD-3-Clause"
+attribution = "Click. Copyright 2014 Pallets. Licensed under the BSD 3-Clause License."
