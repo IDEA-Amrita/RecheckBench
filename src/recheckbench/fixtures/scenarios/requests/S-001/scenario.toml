@@ -1,0 +1,35 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-001"
+category = "harmless_change"
+source_group = "requests"
+verification_type = "reread_region"
+notes = "Formatting-only commit (Black): coding comment dropped, quote style, blank lines. Behaviour unchanged."
+
+[fact]
+text = "Requests supports exactly one hook event, 'response' (HOOKS = ['response'])."
+kind = "configuration_value"
+
+[recorded]
+age_origin = 2022-03-28T18:51:27Z
+
+[recorded.anchor]
+path = "hooks.py"
+region = "whole file"
+
+[observed]
+elapsed_age_days = 32
+observed_at = 2022-04-29T19:16:58Z
+
+[provenance]
+kind = "real"
+authored_by = "kaviyaa2511"
+source_url = "https://github.com/psf/requests"
+revision_before = "2d5517682b3b38547634d153cea43d48fbc8cdb5"
+revision_after = "2a6f290bc09324406708a4d404a88a45d848ddf9"
+retrieved_on = 2026-12-19
+license_spdx = "Apache-2.0"
+attribution = "Requests. Copyright 2019 Kenneth Reitz. Licensed under the Apache License, Version 2.0."

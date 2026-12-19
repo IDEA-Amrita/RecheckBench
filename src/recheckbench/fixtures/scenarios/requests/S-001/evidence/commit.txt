@@ -1,0 +1,6 @@
+Upstream:        https://github.com/psf/requests
+Before (T0):     2d5517682b3b38547634d153cea43d48fbc8cdb5  (committed 2022-03-28T12:51:27-06:00)
+After  (T1):     2a6f290bc09324406708a4d404a88a45d848ddf9  (committed 2022-04-29T13:16:58-06:00)
+Commit message:  "Add automatic code formatting to Requests (#6095)" (Nate Prewitt)
+Anchored file:   requests/hooks.py upstream, stored as hooks.py (whole file, byte-exact)
+Note:            the T1 commit reformats many files; only requests/hooks.py is used here.

@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status is "truth_reviewed": one independent reviewer so far; "approved" needs the second.
+schema_version = 1
+scenario_id = "S-001"
+still_valid = true
+rationale = "In requests/hooks.py HOOKS is ['response'] at T0 and [\"response\"] at T1: the same list, only the quote style changed. The commit also drops the coding comment and adds blank lines. No hook event was added or removed."
+method = "Read the diff of requests/hooks.py between the two commits, and compared the parsed syntax trees of both versions: they are identical."
+review_status = "truth_reviewed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE", "evidence/NOTICE"]
+verified_by = ["Varun"]

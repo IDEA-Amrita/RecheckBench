@@ -1,0 +1,5 @@
+# Fixtures hold third-party excerpts that must stay byte-exact (docs/contracts/scenario-schema.md,
+# section 3), so they are not linted. This file replaces the project ruff settings for this
+# directory only; it is not a fixture and is not part of any scenario.
+[lint]
+select = []
