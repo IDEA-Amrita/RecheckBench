@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 
@@ -153,6 +154,56 @@ def test_error_names_the_scenario_directory(scenario_dir):
     with pytest.raises(ContractError) as error:
         load_scenario(scenario_dir)
     assert str(scenario_dir) in str(error.value)
+
+
+# ------------------------------------------- no anchor, empty snapshots, truth.toml checks
+
+
+def drop_anchor(directory):
+    """Remove the anchor; the contract still requires an (empty) [recorded] table."""
+    path = directory / "scenario.toml"
+    text = path.read_bytes().decode("utf-8")
+    cut = re.sub(r"\[recorded\.anchor\]\npath = [^\n]*\nregion = [^\n]*\n", "[recorded]\n", text)
+    assert cut != text, "test setup: anchor table not found"
+    path.write_bytes(cut.encode("utf-8"))
+
+
+def test_no_anchor_and_no_snapshot_folders(scenario_dir):
+    drop_anchor(scenario_dir)
+    shutil.rmtree(scenario_dir / "before")
+    shutil.rmtree(scenario_dir / "after")
+    loaded = load_scenario(scenario_dir)
+    assert loaded.scenario.recorded.anchor is None
+    assert loaded.snapshots.before == ()
+    assert loaded.snapshots.after == ()
+
+
+def test_no_anchor_and_empty_snapshot_folders(scenario_dir):
+    drop_anchor(scenario_dir)
+    for name in ("before", "after"):
+        shutil.rmtree(scenario_dir / name)
+        (scenario_dir / name).mkdir()
+    loaded = load_scenario(scenario_dir)
+    assert loaded.snapshots.before == ()
+    assert loaded.snapshots.after == ()
+
+
+def test_anchor_set_but_before_folder_missing(scenario_dir):
+    shutil.rmtree(scenario_dir / "before")
+    with pytest.raises(ContractError, match="no file in before/"):
+        load_scenario(scenario_dir)
+
+
+def test_truth_unknown_key(scenario_dir):
+    rewrite(scenario_dir, "truth.toml", "still_valid = true", "still_valid = true\nextra = 1")
+    with pytest.raises(ContractError, match="truth.toml: unknown key.*extra"):
+        load_scenario(scenario_dir)
+
+
+def test_truth_unsupported_schema_version(scenario_dir):
+    rewrite(scenario_dir, "truth.toml", "schema_version = 1", "schema_version = 2")
+    with pytest.raises(ContractError, match="unsupported version 2"):
+        load_scenario(scenario_dir)
 
 
 # ------------------------------------------------- the real starter scenario (S-001)
