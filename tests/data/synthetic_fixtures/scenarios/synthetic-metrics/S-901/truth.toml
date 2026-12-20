@@ -1,0 +1,10 @@
+# SYNTHETIC / TEST-ONLY. This is NOT independently reviewed benchmark ground truth.
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+schema_version = 1
+scenario_id = "S-901"
+still_valid = true
+rationale = "before/settings.py and after/settings.py are byte-for-byte identical (MAX_RETRIES = 3), and the recorded and observed package versions are both 1.0.0."
+method = "By construction (synthetic example). No human review was performed."
+review_status = "synthetic"
+evidence_refs = ["evidence/before-after.diff"]
+verified_by = []
