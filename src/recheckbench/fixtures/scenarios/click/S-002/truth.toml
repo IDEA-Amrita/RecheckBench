@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until a second person judges the label independently.
+schema_version = 1
+scenario_id = "S-002"
+still_valid = false
+rationale = "In click 8.4.2, pyproject.toml lists \"colorama; platform_system == 'Windows'\" under [project].dependencies (see evidence/before-after.diff). In 8.5.0, the entire dependencies block is removed from pyproject.toml, and the 8.5.0 release changelog (evidence/commit.txt) states: 'Colorama is no longer a dependency and is not used. #2986 #3505'."
+method = "Compared pyproject.toml between tags 8.4.2 and 8.5.0 (evidence/before-after.diff) and verified the 8.5.0 release changelog (evidence/commit.txt)."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []

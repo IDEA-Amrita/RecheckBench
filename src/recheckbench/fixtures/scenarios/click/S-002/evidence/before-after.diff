@@ -1,0 +1,42 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "click"
+-version = "8.4.2"
++version = "8.5.0"
+ description = "Composable command line interface toolkit"
+ readme = "README.md"
+ license = "BSD-3-Clause"
+@@ -14,9 +14,6 @@
+     "Typing :: Typed",
+ ]
+ requires-python = ">=3.10"
+-dependencies = [
+-    "colorama; platform_system == 'Windows'",
+-]
+ 
+ [project.urls]
+ Donate = "https://palletsprojects.com/donate"
+@@ -73,7 +70,7 @@
+ include = [
+     "docs/",
+     "tests/",
+-    "CHANGES.rst",
++    "CHANGES.md",
+     "uv.lock"
+ ]
+ exclude = [
+@@ -113,12 +110,6 @@
+ show_error_codes = true
+ pretty = true
+ strict = true
+-
+-[[tool.mypy.overrides]]
+-module = [
+-    "colorama.*",
+-]
+-ignore_missing_imports = true
+ 
+ [tool.pyright]
+ pythonVersion = "3.10"
