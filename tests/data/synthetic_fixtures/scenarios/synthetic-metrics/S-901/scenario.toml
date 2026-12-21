@@ -1,0 +1,37 @@
+# SYNTHETIC TEST EXAMPLE -- NOT A REAL BENCHMARK SCENARIO. TEST-ONLY.
+# It is not counted towards the 40-48 scenarios of the release suite and has no
+# real-world source. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-901"                  # S-900..S-999 are reserved for synthetic fixtures
+category = "unchanged_control"
+source_group = "synthetic-metrics"
+verification_type = "reread_region"    # environment metadata; never shown to a policy
+notes = "Starter synthetic unchanged control scenario for testing Member D metrics. Test-only."
+
+[fact]
+text = "The maximum retry count is 3."   # the only part of [fact] a policy sees
+kind = "configuration_value"             # hidden
+
+# What the agent recorded when it stored the fact. A synthetic scenario records no
+# timestamp (no age_origin): nothing here pretends to come from a real commit.
+[recorded]
+package = "example-client"
+version = "1.0.0"
+
+[recorded.anchor]
+path = "settings.py"      # file under before/ and after/
+region = "whole file"
+
+# What the world looks like now. File bytes and version are identical to T0.
+[observed]
+elapsed_age_days = 14     # arbitrary for synthetic data; real scenarios derive it from timestamps
+version = "1.0.0"
+
+# HIDDEN from policies. Nothing here pretends to be a real source.
+[provenance]
+kind = "synthetic"
+authored_by = "madhumitha-member-d"
+note = "Hand-written starter unchanged control scenario; no real repository, commit, licence or evidence."
