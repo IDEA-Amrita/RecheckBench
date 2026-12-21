@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 
@@ -90,6 +91,7 @@ def test_always_trust_implements_policy_protocol():
     policy = AlwaysTrustPolicy()
     assert isinstance(policy, Policy)
     assert policy.name == "always_trust"
+    assert isinstance(policy.params, Mapping)
     assert dict(policy.params) == {}
 
 
