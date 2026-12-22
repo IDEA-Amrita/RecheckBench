@@ -1,0 +1,35 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-004"
+category = "harmless_change"
+source_group = "attrs"
+verification_type = "reread_region"
+notes = "to_bool refactored (sets to tuples) and its docstring restyled; accepted values unchanged."
+
+[fact]
+text = "attrs' to_bool converter maps \"true\", \"t\", \"yes\", \"y\", \"on\", \"1\", 1 and True to True, and \"false\", \"f\", \"no\", \"n\", \"off\", \"0\", 0 and False to False."
+kind = "api_signature"
+
+[recorded]
+age_origin = 2023-12-31T06:20:03Z
+
+[recorded.anchor]
+path = "converters.py"
+region = "to_bool"
+
+[observed]
+elapsed_age_days = 216
+observed_at = 2024-08-03T14:14:36Z
+
+[provenance]
+kind = "real"
+authored_by = "vishanth14"
+source_url = "https://github.com/python-attrs/attrs"
+revision_before = "9e443b18527dc96b194e92805fa751cbf8434ba9"
+revision_after = "556ca7c919fb22c1327a096a3d99493a7bb48bdc"
+retrieved_on = 2026-12-22
+license_spdx = "MIT"
+attribution = "attrs. Copyright (c) 2015 Hynek Schlawack and the attrs contributors. Licensed under the MIT License."

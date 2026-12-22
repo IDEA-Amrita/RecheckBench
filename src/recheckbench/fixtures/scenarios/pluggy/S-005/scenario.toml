@@ -1,0 +1,38 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-005"
+category = "conflicting_signals"
+source_group = "pluggy"
+verification_type = "reread_region"
+notes = "The import lines are byte-identical while the version changed: HookCaller moved out of _hooks.py, which now only re-exports it. The excerpt is a block of imports, not a whole function or class."
+
+[fact]
+text = "pluggy's HookCaller class is implemented in src/pluggy/_hooks.py."
+kind = "file_path"
+
+[recorded]
+age_origin = 2025-05-15T08:14:23Z
+package = "pluggy"
+version = "1.6.0"
+
+[recorded.anchor]
+path = "__init__.py"
+region = "imports from ._hooks"
+
+[observed]
+elapsed_age_days = 517
+observed_at = 2026-10-14T14:53:56Z
+version = "1.7.0"
+
+[provenance]
+kind = "real"
+authored_by = "vishanth14"
+source_url = "https://github.com/pytest-dev/pluggy"
+revision_before = "fd08ab5f811a9b2fa9124ae8cbbd393221151e2c"
+revision_after = "4c7f6365f2dde09c11e72db67d0f615231d64c19"
+retrieved_on = 2026-12-22
+license_spdx = "MIT"
+attribution = "pluggy. Copyright (c) 2015 holger krekel (rather uses bitbucket/hpk42). Licensed under the MIT License."

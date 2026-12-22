@@ -1,0 +1,11 @@
+Upstream:        https://github.com/pytest-dev/pluggy
+Before (T0):     tag 1.6.0 / fd08ab5f811a9b2fa9124ae8cbbd393221151e2c (committed 2025-05-15T08:14:23Z)
+After  (T1):     tag 1.7.0 / 4c7f6365f2dde09c11e72db67d0f615231d64c19 (committed 2026-10-14T14:53:56Z)
+Anchored file:   src/pluggy/__init__.py upstream, stored as __init__.py
+Excerpt:         the "from ._hooks import" lines only, byte-exact
+                 (T0 lines 17-23, T1 lines 17-23).
+Changelog (1.7.0 release, CHANGELOG.rst):
+- `#703 <https://github.com/pytest-dev/pluggy/issues/703>`_: The internal ``pluggy._hooks`` module was split into role-specific modules
+  (``_caller``, ``_config``, ``_decorators``, ``_execution`` and ``_impl``).
+  ``pluggy._hooks`` remains as a re-export shim, and the public API is
+  unchanged.

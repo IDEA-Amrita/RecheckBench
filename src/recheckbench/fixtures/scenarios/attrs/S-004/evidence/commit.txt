@@ -1,0 +1,11 @@
+Upstream:        https://github.com/python-attrs/attrs
+Before (T0):     tag 23.2.0 / 9e443b18527dc96b194e92805fa751cbf8434ba9 (committed 2023-12-31T06:20:03Z)
+After  (T1):     tag 24.1.0 / 556ca7c919fb22c1327a096a3d99493a7bb48bdc (committed 2024-08-03T14:14:36Z)
+Anchored file:   src/attr/converters.py upstream, stored as converters.py
+Excerpt:         the two licence-header lines, then the whole to_bool function, each byte-exact.
+Commits touching the file between the two tags:
+  f590f44 docs: style improvements
+  9cf3d33 Improve/harmonize docstrings
+  9e803dd to_bool: avoid creating sets on each call
+  028797b Switching to tuples removed this case
+  8a8cd91 Switch docstrings to Napoleon style (#1308)
