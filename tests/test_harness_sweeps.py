@@ -7,6 +7,7 @@ import tomllib
 from pathlib import Path
 
 from recheckbench.core.config import PolicySpec, RunConfig, UserGrid
+from recheckbench.core.params import freeze_params
 from recheckbench.core.policy_api import Resolution
 from recheckbench.harness.config_file import check_config
 from recheckbench.harness.output import RECORDS_FILE, write_run
@@ -34,7 +35,9 @@ STUBS = {"age_threshold": StubAgePolicy}
 
 def sweep(limits=LIMITS, **changes) -> RunConfig:
     values: dict = {
-        "policies": tuple(PolicySpec(name="age_threshold", params={"limit": n}) for n in limits),
+        "policies": tuple(
+            PolicySpec(name="age_threshold", params=freeze_params({"limit": n})) for n in limits
+        ),
         "master_seed": 7,
         "replicates": 2,
         "cost_model_file": "placeholder",
