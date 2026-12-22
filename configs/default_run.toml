@@ -1,0 +1,17 @@
+# The standard benchmark run. `recheckbench run` reads this file from the repository root.
+# Relative paths are resolved against the current directory.
+master_seed = 20261222
+replicates = 20
+# Placeholder until the cost-model file (I-6) is defined: every modelled cost is 0.0 ms.
+cost_model_file = "placeholder"
+# The frozen fixtures shipped inside the package.
+fixtures_path = "recheckbench/fixtures"
+
+# The simulated-user grid fixed by the specification. Every policy runs in every cell.
+[user]
+response_probabilities = [0.5, 0.75, 1.0]
+accuracies = [0.6, 0.8, 1.0]
+
+# One [[policies]] entry per operating point.
+[[policies]]
+name = "always_trust"

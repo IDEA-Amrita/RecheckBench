@@ -1,15 +1,25 @@
 """Command-line entry point.
 
-Only ``--version`` and ``--help`` are implemented. The ``run``, ``validate`` and
-``report`` subcommands are placeholders that fail clearly until the scenario
-loader, policy interface and result-record format are approved and available.
+``run`` executes the benchmark. The ``validate`` and ``report`` subcommands are
+placeholders that fail clearly until the validator and reporting exist.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from recheckbench import __version__
+from recheckbench.core.errors import ContractError
+from recheckbench.harness.config_file import load_config
+from recheckbench.harness.errors import HarnessError
+from recheckbench.harness.output import check_output_dir, write_run
+from recheckbench.harness.runner import run_benchmark
+
+DEFAULT_CONFIG = Path("configs/default_run.toml")
+DEFAULT_OUTPUT = Path("runs/default")
 
 app = typer.Typer(
     name="recheckbench",
@@ -39,18 +49,28 @@ def main(
 
 
 def _not_available(command: str) -> None:
-    typer.echo(
-        f"'{command}' is not available yet: it needs the approved scenario, "
-        "policy and result-record interfaces.",
-        err=True,
-    )
+    typer.echo(f"'{command}' is not available yet.", err=True)
     raise typer.Exit(code=1)
 
 
 @app.command()
-def run() -> None:
-    """Run the benchmark (not yet available)."""
-    _not_available("run")
+def run(
+    config: Annotated[Path, typer.Option(help="Run configuration (TOML).")] = DEFAULT_CONFIG,
+    out: Annotated[Path, typer.Option(help="Folder for the run files.")] = DEFAULT_OUTPUT,
+    force: Annotated[
+        bool, typer.Option("--force", help="Overwrite files in a non-empty folder.")
+    ] = False,
+) -> None:
+    """Run the benchmark and write records.csv, config.json and summary.csv."""
+    try:
+        run_config = load_config(config)
+        check_output_dir(out, force=force)
+        result = run_benchmark(run_config)
+        write_run(out, run_config, result)
+    except (HarnessError, ContractError, OSError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(f"run {result.run_id}: {len(result.records)} records written to {out.as_posix()}")
 
 
 @app.command()
