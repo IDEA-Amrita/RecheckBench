@@ -17,6 +17,7 @@ from recheckbench.core.errors import ContractError
 from recheckbench.core.params import canonical_params
 from recheckbench.harness.errors import HarnessError
 from recheckbench.harness.fixtures import PACKAGED_FIXTURES, SCENARIOS_DIR, resolve_fixtures_path
+from recheckbench.harness.output import FLOAT_DECIMALS
 
 __all__ = ["PLACEHOLDER_COST_MODEL", "check_config", "load_config"]
 
@@ -54,6 +55,12 @@ def check_config(config: RunConfig) -> None:
     """Raise ``HarnessError`` for a bad policy parameter or a missing path."""
     for spec in config.policies:
         _check_params(spec)
+
+    # records.csv writes these with fixed decimals; a finer value would make two user
+    # cells look like the same combination there.
+    for value in (*config.user.response_probabilities, *config.user.accuracies):
+        if round(value, FLOAT_DECIMALS) != value:
+            raise HarnessError(f"user grid: {value!r} has more than {FLOAT_DECIMALS} decimals")
 
     root = resolve_fixtures_path(config.fixtures_path)
     if not (root / SCENARIOS_DIR).is_dir():

@@ -18,6 +18,7 @@ from recheckbench.metrics import compute_stale_use, write_stale_use_csv
 
 __all__ = [
     "CONFIG_FILE",
+    "FLOAT_DECIMALS",
     "RECORDS_FILE",
     "SUMMARY_FILE",
     "check_output_dir",

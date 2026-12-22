@@ -83,6 +83,7 @@ def test_a_sweep_repeats_a_name_with_different_params(tmp_path):
         ('name = "always_trust"', 'name = "always_trust"\nparams = { x = 1 }', "no parameters"),
         ("[0.5, 1.0]", "[0.5, 1.5]", "response_probabilities"),
         ("[0.8]", "[-0.1]", "accuracies"),
+        ("[0.8]", "[0.80001]", "more than 4 decimals"),
         ("[0.5, 1.0]", "[]", "response_probabilities: must not be empty"),
         ("[0.8]", "[]", "accuracies: must not be empty"),
         ("replicates = 2", "replicates = 0", "replicates"),

@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 
@@ -23,6 +24,7 @@ __all__ = [
     "Combination",
     "PolicyFactory",
     "RunResult",
+    "check_complete",
     "compute_run_id",
     "expand",
     "run_benchmark",
@@ -145,6 +147,32 @@ def _run_episode(
         ) from error
 
 
+def check_complete(
+    config: RunConfig, scenario_count: int, records: tuple[EpisodeRecord, ...]
+) -> None:
+    """Fail unless there is exactly one record per combination."""
+    counts = Counter(
+        (
+            record.policy,
+            record.policy_params,
+            record.user_response_p,
+            record.user_accuracy,
+            record.scenario_id,
+            record.replicate,
+        )
+        for record in records
+    )
+    repeated = sorted(key for key, count in counts.items() if count > 1)
+    if repeated:
+        raise HarnessError(
+            f"{len(repeated)} duplicate record key(s); first (policy, params, response_p, "
+            f"accuracy, scenario, replicate): {repeated[0]}"
+        )
+    expected = len(config.policies) * len(config.user.cells()) * scenario_count * config.replicates
+    if len(records) != expected:
+        raise HarnessError(f"expected {expected} records, got {len(records)}")
+
+
 def run_benchmark(
     config: RunConfig,
     *,
@@ -176,4 +204,5 @@ def run_benchmark(
         )
         for combination in expand(config, scenarios)
     )
+    check_complete(config, len(scenarios), records)
     return RunResult(run_id=run_id, fixtures_digest=digest, records=records)
