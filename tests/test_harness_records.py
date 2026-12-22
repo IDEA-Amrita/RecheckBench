@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from recheckbench.core.config import PolicySpec, RunConfig
+from recheckbench.core.params import freeze_params
 from recheckbench.core.policy_api import Resolution
 from recheckbench.harness.errors import HarnessError
 from recheckbench.harness.output import RECORDS_FILE, write_run
@@ -43,8 +44,8 @@ STUBS = {
 CONFIG = RunConfig(
     policies=(
         PolicySpec(name="always_trust"),
-        PolicySpec(name="age_threshold", params={"limit": 7}),
-        PolicySpec(name="age_threshold", params={"limit": 180}),
+        PolicySpec(name="age_threshold", params=freeze_params({"limit": 7})),
+        PolicySpec(name="age_threshold", params=freeze_params({"limit": 180})),
     ),
     master_seed=7,
     replicates=3,
