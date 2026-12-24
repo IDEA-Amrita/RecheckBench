@@ -169,16 +169,61 @@ def test_scenarios_are_loaded_in_id_order():
 # ------------------------------------------------------------------- failing runs
 
 
-def test_non_empty_output_folder_needs_force(tmp_path):
-    (tmp_path / "keep.txt").write_text("mine", encoding="utf-8")
-    args = ["run", "--config", TEST_CONFIG, "--out", str(tmp_path)]
-    refused = cli.invoke(app, args)
+def run_into(folder: Path, *flags: str):
+    return cli.invoke(app, ["run", "--config", TEST_CONFIG, "--out", str(folder), *flags])
+
+
+def contents(folder: Path) -> dict[str, bytes | None]:
+    """Every item below ``folder`` with its bytes; a subfolder maps to None."""
+    return {
+        path.relative_to(folder).as_posix(): None if path.is_dir() else path.read_bytes()
+        for path in folder.rglob("*")
+    }
+
+
+@pytest.mark.parametrize("old_files", [RUN_FILES, ("summary.csv",)])
+def test_the_files_of_an_earlier_run_are_replaced_only_with_force(tmp_path, old_files):
+    fresh, used = tmp_path / "fresh", tmp_path / "used"
+    assert run_into(fresh).exit_code == 0
+    used.mkdir()
+    for name in old_files:
+        (used / name).write_bytes(b"old\n")
+
+    refused = run_into(used)
     assert refused.exit_code == 1
     assert "--force" in refused.output
-    assert not (tmp_path / "records.csv").exists()
+    assert contents(used) == {name: b"old\n" for name in old_files}
 
-    assert cli.invoke(app, [*args, "--force"]).exit_code == 0
-    assert (tmp_path / "keep.txt").read_text(encoding="utf-8") == "mine"
+    assert run_into(used, "--force").exit_code == 0
+    assert contents(used) == contents(fresh)
+
+
+@pytest.mark.parametrize("extra", ["keep.txt", "events.csv", "plots/", "records.csv/"])
+def test_anything_else_in_the_output_folder_is_refused_even_with_force(tmp_path, extra):
+    path = tmp_path / extra.rstrip("/")
+    if extra.endswith("/"):
+        path.mkdir()
+    else:
+        path.write_bytes(b"mine\n")
+    (tmp_path / "summary.csv").write_bytes(b"old\n")
+    before = contents(tmp_path)
+
+    for flags in ((), ("--force",)):
+        result = run_into(tmp_path, *flags)
+        assert result.exit_code == 1
+        assert f"a run does not write: {path.name};" in result.output
+        assert contents(tmp_path) == before
+
+
+def test_a_failing_run_with_force_keeps_the_earlier_files(tmp_path, monkeypatch):
+    def broken(context):
+        raise ValueError("boom")
+
+    assert run_into(tmp_path).exit_code == 0
+    before = contents(tmp_path)
+    monkeypatch.setitem(POLICIES, "always_trust", lambda params: StubPolicy("always_trust", broken))
+    assert run_into(tmp_path, "--force").exit_code == 1
+    assert contents(tmp_path) == before
 
 
 def test_missing_config_file_is_a_clear_error(tmp_path):

@@ -58,7 +58,7 @@ def run(
     config: Annotated[Path, typer.Option(help="Run configuration (TOML).")] = DEFAULT_CONFIG,
     out: Annotated[Path, typer.Option(help="Folder for the run files.")] = DEFAULT_OUTPUT,
     force: Annotated[
-        bool, typer.Option("--force", help="Overwrite files in a non-empty folder.")
+        bool, typer.Option("--force", help="Replace the files of an earlier run.")
     ] = False,
 ) -> None:
     """Run the benchmark and write records.csv, config.json and summary.csv."""
