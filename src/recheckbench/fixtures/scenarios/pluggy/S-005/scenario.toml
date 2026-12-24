@@ -6,7 +6,7 @@ schema_version = 1
 scenario_id = "S-005"
 category = "conflicting_signals"
 source_group = "pluggy"
-verification_type = "reread_region"
+verification_type = "check_dependency"
 notes = "The import lines are byte-identical while the version changed: HookCaller moved out of _hooks.py, which now only re-exports it. The excerpt is a block of imports, not a whole function or class."
 
 [fact]
