@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until a second person judges the label independently.
+schema_version = 1
+scenario_id = "S-004"
+still_valid = true
+rationale = "At both revisions to_bool lowercases a string argument and then returns True for True, \"true\", \"t\", \"yes\", \"y\", \"on\", \"1\" and 1, and False for False, \"false\", \"f\", \"no\", \"n\", \"off\", \"0\" and 0. The two sets became inline tuples, the TypeError handler for unhashable values went with them, the error message now uses repr and the docstring was restyled. None of this changes which of the listed values map to True or False."
+method = "Read the diff of src/attr/converters.py between the two tags and compared the listed values in both versions of to_bool."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []

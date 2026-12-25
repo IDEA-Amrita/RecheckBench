@@ -1,0 +1,8 @@
+# SYNTHETIC / TEST-ONLY: runs the harness over the synthetic fixtures (S-900, S-901).
+master_seed = 7
+replicates = 2
+cost_model_file = "placeholder"
+fixtures_path = "tests/data/synthetic_fixtures"
+
+[[policies]]
+name = "always_trust"

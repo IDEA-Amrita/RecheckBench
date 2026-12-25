@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until a second person judges the label independently.
+schema_version = 1
+scenario_id = "S-005"
+still_valid = false
+rationale = "In pluggy 1.6.0 the class HookCaller is defined in src/pluggy/_hooks.py. In 1.7.0 it is defined in src/pluggy/_caller.py, and _hooks.py only re-exports it for backward compatibility (evidence/class-location.txt; changelog entry #703 in evidence/commit.txt). The import from ._hooks still works, so the anchored lines did not change, but the class is no longer implemented there."
+method = "Searched both tags for the class definition, read _hooks.py at 1.7.0 and the 1.7.0 changelog."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/class-location.txt", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []
