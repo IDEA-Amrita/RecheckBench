@@ -1,0 +1,138 @@
+--- before/pyproject.toml
++++ after/pyproject.toml
+@@ -1,10 +1,10 @@
+ [project]
+ name = "Flask"
++version = "3.0.3"
+ description = "A simple framework for building complex web applications."
+-readme = "README.rst"
+-license = {text = "BSD-3-Clause"}
++readme = "README.md"
++license = {file = "LICENSE.txt"}
+ maintainers = [{name = "Pallets", email = "contact@palletsprojects.com"}]
+-authors = [{name = "Armin Ronacher", email = "armin.ronacher@active-4.com"}]
+ classifiers = [
+     "Development Status :: 5 - Production/Stable",
+     "Environment :: Web Environment",
+@@ -17,24 +17,23 @@
+     "Topic :: Internet :: WWW/HTTP :: WSGI",
+     "Topic :: Internet :: WWW/HTTP :: WSGI :: Application",
+     "Topic :: Software Development :: Libraries :: Application Frameworks",
++    "Typing :: Typed",
+ ]
+ requires-python = ">=3.8"
+ dependencies = [
+-    "Werkzeug>=2.3.0",
++    "Werkzeug>=3.0.0",
+     "Jinja2>=3.1.2",
+     "itsdangerous>=2.1.2",
+     "click>=8.1.3",
+     "blinker>=1.6.2",
+     "importlib-metadata>=3.6.0; python_version < '3.10'",
+ ]
+-dynamic = ["version"]
+ 
+ [project.urls]
+ Donate = "https://palletsprojects.com/donate"
+ Documentation = "https://flask.palletsprojects.com/"
+ Changes = "https://flask.palletsprojects.com/changes/"
+-"Source Code" = "https://github.com/pallets/flask/"
+-"Issue Tracker" = "https://github.com/pallets/flask/issues/"
++Source = "https://github.com/pallets/flask/"
+ Chat = "https://discord.gg/pallets"
+ 
+ [project.optional-dependencies]
+@@ -45,18 +44,30 @@
+ flask = "flask.cli:main"
+ 
+ [build-system]
+-requires = ["setuptools"]
+-build-backend = "setuptools.build_meta"
++requires = ["flit_core<4"]
++build-backend = "flit_core.buildapi"
+ 
+-[tool.setuptools.dynamic]
+-version = {attr = "flask.__version__"}
++[tool.flit.module]
++name = "flask"
++
++[tool.flit.sdist]
++include = [
++    "docs/",
++    "examples/",
++    "requirements/",
++    "tests/",
++    "CHANGES.rst",
++    "CONTRIBUTING.rst",
++    "tox.ini",
++]
++exclude = [
++    "docs/_build/",
++]
+ 
+ [tool.pytest.ini_options]
+ testpaths = ["tests"]
+ filterwarnings = [
+     "error",
+-    # change in Python 3.12 alpha causes warning from inside pytest
+-    "ignore:onerror argument:DeprecationWarning",
+ ]
+ 
+ [tool.coverage.run]
+@@ -68,24 +79,10 @@
+ 
+ [tool.mypy]
+ python_version = "3.8"
+-files = ["src/flask"]
++files = ["src/flask", "tests/typing"]
+ show_error_codes = true
+ pretty = true
+-#strict = true
+-allow_redefinition = true
+-disallow_subclassing_any = true
+-#disallow_untyped_calls = true
+-#disallow_untyped_defs = true
+-#disallow_incomplete_defs = true
+-no_implicit_optional = true
+-local_partial_types = true
+-#no_implicit_reexport = true
+-strict_equality = true
+-warn_redundant_casts = true
+-warn_unused_configs = true
+-warn_unused_ignores = true
+-#warn_return_any = true
+-#warn_unreachable = true
++strict = true
+ 
+ [[tool.mypy.overrides]]
+ module = [
+@@ -95,3 +92,29 @@
+     "importlib_metadata",
+ ]
+ ignore_missing_imports = true
++
++[tool.pyright]
++pythonVersion = "3.8"
++include = ["src/flask", "tests"]
++typeCheckingMode = "basic"
++
++[tool.ruff]
++src = ["src"]
++fix = true
++show-fixes = true
++output-format = "full"
++
++[tool.ruff.lint]
++select = [
++    "B",  # flake8-bugbear
++    "E",  # pycodestyle error
++    "F",  # pyflakes
++    "I",  # isort
++    "UP",  # pyupgrade
++    "W",  # pycodestyle warning
++]
++ignore-init-module-imports = true
++
++[tool.ruff.lint.isort]
++force-single-line = true
++order-by-type = false

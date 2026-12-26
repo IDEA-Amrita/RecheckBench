@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until a second person judges the label independently.
+schema_version = 1
+scenario_id = "S-007"
+still_valid = true
+rationale = "[project].dependencies lists \"Jinja2>=3.1.2\" in pyproject.toml at both 2.3.0 and 3.0.3. The file and the Flask major version changed, but this requirement did not."
+method = "Compared [project].dependencies in pyproject.toml between the two tags."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []

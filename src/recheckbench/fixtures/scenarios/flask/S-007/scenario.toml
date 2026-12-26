@@ -1,0 +1,38 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-007"
+category = "package_bump"
+source_group = "flask"
+verification_type = "check_dependency"
+notes = "Flask moved a major version and rewrote much of pyproject.toml; the Jinja2 requirement did not change."
+
+[fact]
+text = "Flask requires Jinja2 3.1.2 or later (Jinja2>=3.1.2)."
+kind = "dependency_requirement"
+
+[recorded]
+age_origin = 2023-04-25T18:35:06Z
+package = "flask"
+version = "2.3.0"
+
+[recorded.anchor]
+path = "pyproject.toml"
+region = "[project] dependencies"
+
+[observed]
+elapsed_age_days = 348
+observed_at = 2024-04-07T19:17:41Z
+version = "3.0.3"
+
+[provenance]
+kind = "real"
+authored_by = "kaviyaa2511"
+source_url = "https://github.com/pallets/flask"
+revision_before = "8728c3e4cd4e929a4327d917acd4b96c75f963d0"
+revision_after = "c12a5d874c5a014495eb2db8a73f40037bc813ac"
+retrieved_on = 2026-12-25
+license_spdx = "BSD-3-Clause"
+attribution = "Flask. Copyright 2010 Pallets. Licensed under the BSD 3-Clause License."

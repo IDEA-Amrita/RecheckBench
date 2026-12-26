@@ -1,7 +1,7 @@
 """Command-line entry point.
 
-``run`` executes the benchmark. The ``validate`` and ``report`` subcommands are
-placeholders that fail clearly until the validator and reporting exist.
+``run`` executes the benchmark and ``validate`` checks the scenarios. ``report`` is a
+placeholder that fails clearly until reporting exists.
 """
 
 from __future__ import annotations
@@ -13,10 +13,13 @@ import typer
 
 from recheckbench import __version__
 from recheckbench.core.errors import ContractError
+from recheckbench.core.truth import ReviewStatus
 from recheckbench.harness.config_file import load_config
 from recheckbench.harness.errors import HarnessError
+from recheckbench.harness.fixtures import PACKAGED_FIXTURES, resolve_fixtures_path
 from recheckbench.harness.output import check_output_dir, write_run
 from recheckbench.harness.runner import run_benchmark
+from recheckbench.validator import validate_tree
 
 DEFAULT_CONFIG = Path("configs/default_run.toml")
 DEFAULT_OUTPUT = Path("runs/default")
@@ -74,9 +77,31 @@ def run(
 
 
 @app.command()
-def validate() -> None:
-    """Validate the scenario suite (not yet available)."""
-    _not_available("validate")
+def validate(
+    fixtures: Annotated[
+        str, typer.Option(help="Fixtures folder (the one holding scenarios/).")
+    ] = PACKAGED_FIXTURES,
+    require_approved: Annotated[
+        bool,
+        typer.Option("--require-approved", help="Freeze gate: approved, with two reviewers."),
+    ] = False,
+) -> None:
+    """Check every scenario against the validator rules."""
+    try:
+        scenarios = validate_tree(
+            resolve_fixtures_path(fixtures), require_approved=require_approved
+        )
+    except (ContractError, OSError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=1) from None
+    waiting = [
+        item.scenario_id
+        for item in scenarios
+        if item.truth.review_status in (ReviewStatus.DRAFT, ReviewStatus.TRUTH_PROPOSED)
+    ]
+    typer.echo(f"{len(scenarios)} scenarios passed")
+    if waiting:
+        typer.echo(f"waiting for a second reviewer: {', '.join(waiting)}")
 
 
 @app.command()
