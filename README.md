@@ -1,6 +1,16 @@
 # RecheckBench
 An open-source benchmark for evaluating re-verification policies for stored facts in AI coding agents.
 
+## Checking scenarios
+
+```
+recheckbench validate
+recheckbench validate --require-approved
+```
+
+The same checks run before every benchmark run. `--require-approved` is the freeze gate: every
+scenario `approved`, with two reviewers who are not its author.
+
 ## Running the benchmark
 
 Needs Python 3.11 or later. From the repository root:

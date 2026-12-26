@@ -6,13 +6,11 @@ Layout: ``<fixtures>/scenarios/<source_group>/<S-NNN>/``.
 from __future__ import annotations
 
 import hashlib
-import itertools
 from importlib import resources
 from pathlib import Path
 
 from recheckbench.core.loaded import LoadedScenario
-from recheckbench.harness.errors import HarnessError
-from recheckbench.loader import load_scenario
+from recheckbench.validator import validate_tree
 
 __all__ = ["PACKAGED_FIXTURES", "fixtures_digest", "load_scenarios", "resolve_fixtures_path"]
 
@@ -30,20 +28,10 @@ def resolve_fixtures_path(path: str) -> Path:
 
 
 def load_scenarios(root: Path) -> tuple[LoadedScenario, ...]:
-    """Every scenario under ``root``, sorted by scenario ID."""
-    # TODO: load only frozen scenarios once B's validator and manifest exist (doc 04,
-    # section 10). Nothing is frozen yet, so drafts are loaded.
-    directories = [path for path in (root / SCENARIOS_DIR).glob("*/*") if path.is_dir()]
-    if not directories:
-        raise HarnessError(f"no scenarios found under {root / SCENARIOS_DIR}")
-    loaded = sorted(
-        (load_scenario(directory) for directory in directories),
-        key=lambda item: item.scenario_id,
-    )
-    for first, second in itertools.pairwise(loaded):
-        if first.scenario_id == second.scenario_id:
-            raise HarnessError(f"scenario ID {first.scenario_id} is used twice under {root}")
-    return tuple(loaded)
+    """Every scenario under ``root``, validated and sorted by scenario ID."""
+    # TODO: pass require_approved=True once a fixtures version is frozen (doc 04,
+    # section 10). Nothing is frozen yet, so scenarios awaiting review are loaded.
+    return tuple(validate_tree(root))
 
 
 def fixtures_digest(root: Path) -> str:

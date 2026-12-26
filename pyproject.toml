@@ -35,3 +35,6 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Scenario snapshots are third-party data. Some are pyproject.toml files that ruff would
+# read as its own config, writing a cache into the snapshot folder.
+extend-exclude = ["src/recheckbench/fixtures"]
