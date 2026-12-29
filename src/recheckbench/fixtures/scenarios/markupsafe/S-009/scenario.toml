@@ -1,0 +1,38 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-009"
+category = "conflicting_signals"
+source_group = "markupsafe"
+verification_type = "reread_region"
+notes = "Version bumped 3.0.3 -> 3.0.4 after 370 days while _native.py stayed byte-identical; complements S-005 (stale) with a valid conflicting-signals case."
+
+[fact]
+text = "In markupsafe._native, _escape_inner replaces &, >, <, ', and \" in that order with &amp;, &gt;, &lt;, &#39;, and &#34;."
+kind = "api_signature"
+
+[recorded]
+age_origin = 2025-09-27T18:38:54Z
+package = "markupsafe"
+version = "3.0.3"
+
+[recorded.anchor]
+path = "_native.py"
+region = "whole file"
+
+[observed]
+elapsed_age_days = 370
+observed_at = 2026-10-02T23:09:10Z
+version = "3.0.4"
+
+[provenance]
+kind = "real"
+authored_by = "Madhumitha-s28"
+source_url = "https://github.com/pallets/markupsafe"
+revision_before = "297fc8e356e6836a62087949245d09a28e9f1b13"
+revision_after = "ece26078ec168ebac69f02877238e68d4b376c91"
+retrieved_on = 2026-12-30
+license_spdx = "BSD-3-Clause"
+attribution = "MarkupSafe. Copyright 2010 Pallets. Licensed under the BSD 3-Clause License."

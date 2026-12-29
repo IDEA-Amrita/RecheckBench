@@ -1,0 +1,4 @@
+Upstream:        https://github.com/pallets/markupsafe
+Before (T0):     tag 3.0.3 / 297fc8e356e6836a62087949245d09a28e9f1b13 (published 2025-09-27T18:38:54Z)
+After  (T1):     tag 3.0.4 / ece26078ec168ebac69f02877238e68d4b376c91 (published 2026-10-02T23:09:10Z)
+Anchored file:   src/markupsafe/_native.py (stored as _native.py, byte-exact, unchanged)

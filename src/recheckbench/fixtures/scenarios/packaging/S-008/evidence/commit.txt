@@ -1,0 +1,6 @@
+Upstream:        https://github.com/pypa/packaging
+Before (T0):     tag 26.3 / 929fd4b1410ac7ef61ef3f45b2f5d7e87711a9b5 (published 2026-08-04T21:42:51Z)
+After  (T1):     tag 26.4 / 19a13d0652ab358ac6be3f069a7fb2f1b304ac73 (published 2026-11-23T22:08:59Z)
+Anchored file:   pyproject.toml (byte-exact)
+Release notes (26.4):
+- Drop support for EOL Python 3.9. (#1354)

@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until two independent reviewers approve it.
+schema_version = 1
+scenario_id = "S-008"
+still_valid = false
+rationale = "In packaging 26.3, pyproject.toml declares requires-python = '>=3.9' and lists the Python 3.9 classifier and mypy target. In packaging 26.4, requires-python changes to '>=3.10', the Python 3.9 classifier is removed, mypy python_version moves to '3.10', and the 26.4 release notes state EOL Python 3.9 support was dropped (#1354)."
+method = "Compared byte-exact pyproject.toml between tags 26.3 and 26.4 (evidence/before-after.diff) and checked the 26.4 release notes (evidence/commit.txt)."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []
