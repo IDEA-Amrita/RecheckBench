@@ -24,15 +24,23 @@ harness's ``records.csv`` or ``events.csv`` output.
 
 from __future__ import annotations
 
-import csv
-from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
-from recheckbench.core.records import EpisodeRecord, distinct_observations
-from recheckbench.core.scenario import Category
+from recheckbench.core.records import EpisodeRecord
+from recheckbench.metrics._common import (
+    DEFAULT_PRECISION,
+    UNDEFINED_RATE,
+    group_by_replicate,
+    group_records,
+    safe_rate,
+    scope_records,
+    summarize_rates,
+    validate_records,
+    write_metric_csv,
+)
 
 __all__ = [
     "STALE_USE_COLUMNS",
@@ -42,9 +50,6 @@ __all__ = [
     "is_stale_use_error",
     "write_stale_use_csv",
 ]
-
-#: Text written to CSV whenever a metric rate has denominator 0 (undefined).
-UNDEFINED_RATE = "n/a"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -79,6 +84,10 @@ class StaleUseRow:
 #: Stable column order for the stale-use summary CSV output.
 STALE_USE_COLUMNS: tuple[str, ...] = tuple(field.name for field in fields(StaleUseRow))
 
+_RATE_COLUMNS = frozenset(
+    {"stale_use_rate", "stale_use_rate_min", "stale_use_rate_max", "stale_use_rate_all"}
+)
+
 
 def is_stale_use_error(record: EpisodeRecord) -> bool:
     """Return ``True`` when the episode used a stored fact that was no longer valid."""
@@ -87,94 +96,23 @@ def is_stale_use_error(record: EpisodeRecord) -> bool:
     return record.truth_still_valid is False and record.resolution_use_stored is True
 
 
-def _safe_rate(numerator: int, denominator: int) -> float | None:
-    if denominator == 0:
-        return None
-    return numerator / denominator
-
-
-def _summarize_replicate_rates(
-    rates: list[float | None],
-) -> tuple[float | None, float | None, float | None]:
-    defined = [rate for rate in rates if rate is not None]
-    if not defined:
-        return None, None, None
-    return sum(defined) / len(defined), min(defined), max(defined)
-
-
 def compute_stale_use(
     records: Iterable[EpisodeRecord],
     *,
     by_category: bool = False,
     per_user_cell: bool = False,
 ) -> list[StaleUseRow]:
-    """Compute M1 stale-use error metrics grouped by policy configuration.
-
-    Parameters
-    ----------
-    records:
-        Finalized :class:`EpisodeRecord` instances.
-    by_category:
-        When ``True``, split each group by ``category`` (using ``Category.value``).
-        When ``False``, compute overall metrics across all categories in the group.
-    per_user_cell:
-        When ``True``, keep every row and group by ``(user_response_p, user_accuracy)``
-        (for per-cell views such as the Ask-the-User sweep). When ``False``, call
-        :func:`distinct_observations` first so user-independent episodes are not
-        double-counted across the simulated-user grid.
-
-    Returns
-    -------
-    list[StaleUseRow]
-        One row per group, ordered deterministically by its group key.
-    """
-    materialized = list(records)
-    for record in materialized:
-        if not isinstance(record, EpisodeRecord):
-            raise TypeError(f"Expected EpisodeRecord, got {type(record).__name__}")
-
+    """Compute M1 stale-use error metrics grouped by policy configuration."""
+    materialized = validate_records(records)
     if not materialized:
         return []
 
-    scoped = materialized if per_user_cell else distinct_observations(materialized)
-
-    groups: dict[tuple[object, ...], list[EpisodeRecord]] = defaultdict(list)
-    for record in scoped:
-        category_value: str | None = None
-        if by_category:
-            category = record.category
-            category_value = category.value if isinstance(category, Category) else str(category)
-        user_p = record.user_response_p if per_user_cell else None
-        user_a = record.user_accuracy if per_user_cell else None
-        key = (
-            record.run_id,
-            record.policy,
-            record.policy_params,
-            user_p,
-            user_a,
-            category_value,
-        )
-        groups[key].append(record)
-
-    def _sort_key(key: tuple[object, ...]) -> tuple[object, ...]:
-        run_id, policy, policy_params, user_p, user_a, category_value = key
-        return (
-            run_id,
-            policy,
-            policy_params,
-            -1.0 if user_p is None else float(user_p),
-            -1.0 if user_a is None else float(user_a),
-            "" if category_value is None else str(category_value),
-        )
-
+    scoped = scope_records(materialized, per_user_cell=per_user_cell)
     results: list[StaleUseRow] = []
-    for key in sorted(groups, key=_sort_key):
-        run_id, policy, policy_params, user_p, user_a, category_value = key
-        group_records = groups[key]
 
-        by_replicate: dict[int, list[EpisodeRecord]] = defaultdict(list)
-        for record in group_records:
-            by_replicate[record.replicate].append(record)
+    for key, group in group_records(scoped, by_category=by_category, per_user_cell=per_user_cell):
+        run_id, policy, policy_params, user_p, user_a, category_value = key
+        by_replicate = group_by_replicate(group)
 
         stale_use_total = 0
         stale_count_total = 0
@@ -182,8 +120,7 @@ def compute_stale_use(
         replicate_rates: list[float | None] = []
         replicate_all_rates: list[float | None] = []
 
-        for replicate_id in sorted(by_replicate):
-            rep_records = by_replicate[replicate_id]
+        for rep_records in by_replicate.values():
             rep_stale_total = sum(1 for r in rep_records if r.truth_still_valid is False)
             rep_stale_use_n = sum(1 for r in rep_records if is_stale_use_error(r))
             rep_total = len(rep_records)
@@ -191,20 +128,20 @@ def compute_stale_use(
             stale_use_total += rep_stale_use_n
             stale_count_total += rep_stale_total
             episode_total += rep_total
-            replicate_rates.append(_safe_rate(rep_stale_use_n, rep_stale_total))
-            replicate_all_rates.append(_safe_rate(rep_stale_use_n, rep_total))
+            replicate_rates.append(safe_rate(rep_stale_use_n, rep_stale_total))
+            replicate_all_rates.append(safe_rate(rep_stale_use_n, rep_total))
 
-        mean_rate, min_rate, max_rate = _summarize_replicate_rates(replicate_rates)
-        mean_all_rate, _, _ = _summarize_replicate_rates(replicate_all_rates)
+        mean_rate, min_rate, max_rate = summarize_rates(replicate_rates)
+        mean_all_rate, _, _ = summarize_rates(replicate_all_rates)
 
         results.append(
             StaleUseRow(
-                run_id=str(run_id),
-                policy=str(policy),
-                policy_params=str(policy_params),
-                user_response_p=None if user_p is None else float(user_p),
-                user_accuracy=None if user_a is None else float(user_a),
-                category=None if category_value is None else str(category_value),
+                run_id=run_id,
+                policy=policy,
+                policy_params=policy_params,
+                user_response_p=user_p,
+                user_accuracy=user_a,
+                category=category_value,
                 replicates=len(by_replicate),
                 stale_use_n=stale_use_total,
                 stale_total=stale_count_total,
@@ -219,55 +156,23 @@ def compute_stale_use(
     return results
 
 
-_RATE_COLUMNS = frozenset(
-    {"stale_use_rate", "stale_use_rate_min", "stale_use_rate_max", "stale_use_rate_all"}
-)
-
-
-def _format_csv_row(row: StaleUseRow, *, rate_precision: int) -> dict[str, object]:
-    formatted: dict[str, object] = {}
-    for column, value in row.to_row().items():
-        if column in _RATE_COLUMNS:
-            formatted[column] = (
-                UNDEFINED_RATE if value is None else f"{value:.{rate_precision}f}"
-            )
-        elif value is None:
-            formatted[column] = ""
-        else:
-            formatted[column] = value
-    return formatted
-
-
 def write_stale_use_csv(
     rows: Iterable[StaleUseRow],
     path: str | Path,
     *,
-    rate_precision: int = 4,
+    rate_precision: int = DEFAULT_PRECISION,
 ) -> Path:
-    """Write aggregated stale-use metric rows to a UTF-8 CSV file.
-
-    Uses ``lineterminator="\\n"`` for consistent cross-platform output. Undefined rate
-    fields (``None``) are written as ``"n/a"``; unset optional grouping fields are
-    written as empty strings.
-    """
-    if (
-        isinstance(rate_precision, bool)
-        or not isinstance(rate_precision, int)
-        or rate_precision < 0
-    ):
-        raise ValueError("rate_precision must be a non-negative integer")
-
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=STALE_USE_COLUMNS,
-            lineterminator="\n",
+    """Write aggregated stale-use metric rows to a UTF-8 CSV file."""
+    try:
+        return write_metric_csv(
+            rows,
+            path,
+            columns=STALE_USE_COLUMNS,
+            row_type=StaleUseRow,
+            nullable_float_columns=_RATE_COLUMNS,
+            precision=rate_precision,
         )
-        writer.writeheader()
-        for row in rows:
-            if not isinstance(row, StaleUseRow):
-                raise TypeError(f"Expected StaleUseRow, got {type(row).__name__}")
-            writer.writerow(_format_csv_row(row, rate_precision=rate_precision))
-    return target
+    except ValueError as error:
+        if "precision" in str(error):
+            raise ValueError("rate_precision must be a non-negative integer") from None
+        raise

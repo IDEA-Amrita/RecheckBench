@@ -1,0 +1,10 @@
+# Ground truth, physically separate from scenario.toml; for the Oracle only.
+# review_status stays "truth_proposed" until two independent reviewers approve it.
+schema_version = 1
+scenario_id = "S-009"
+still_valid = true
+rationale = "Although the package version bumped from 3.0.3 to 3.0.4 after 370 days, src/markupsafe/_native.py is byte-identical between both tags (210 bytes). _escape_inner still replaces &, >, <, ', and \" with &amp;, &gt;, &lt;, &#39;, and &#34; in that exact order."
+method = "Compared raw bytes of src/markupsafe/_native.py between tags 3.0.3 and 3.0.4 (evidence/before-after.diff)."
+review_status = "truth_proposed"
+evidence_refs = ["evidence/before-after.diff", "evidence/commit.txt", "evidence/LICENSE"]
+verified_by = []
