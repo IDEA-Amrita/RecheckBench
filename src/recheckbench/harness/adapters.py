@@ -2,7 +2,7 @@
 
 Two things are not finished yet and are reached only through this module:
 
-* member B's seed function and simulated user (issue #15), and
+* member B's simulated user (issue #15), which the environment does not use yet, and
 * the event log of member C's environment, which must hold ``EventRecord`` objects.
 """
 
@@ -17,6 +17,7 @@ from recheckbench.core.policy_api import PolicyContext
 from recheckbench.core.records import EventRecord
 from recheckbench.environment import VerificationEnvironment
 from recheckbench.harness.errors import HarnessError
+from recheckbench.seeding import episode_seed
 
 __all__ = [
     "ContextFactory",
@@ -41,12 +42,6 @@ class EpisodeContext(PolicyContext, Protocol):
 #: Builds the context of one episode. The last argument returns the episode seed;
 #: only a simulated user calls it, so a policy that never asks never needs a seed.
 ContextFactory = Callable[[LoadedScenario, UserConfig, Callable[[], int]], EpisodeContext]
-
-
-def episode_seed(master_seed: int, scenario_id: str, replicate: int) -> int:
-    """The seed of one episode. Owned by member B."""
-    # TODO(#15): replace the body with a call to B's seed function.
-    raise NotImplementedError("the seed function (issue #15) is not on main yet")
 
 
 def build_context(

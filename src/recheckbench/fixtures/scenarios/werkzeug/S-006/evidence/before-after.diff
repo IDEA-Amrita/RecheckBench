@@ -1,0 +1,56 @@
+--- before/security.py
++++ after/security.py
+@@ -1,30 +1,34 @@
+ def generate_password_hash(
+-    password: str, method: str = "pbkdf2:sha256", salt_length: int = 16
++    password: str, method: str = "scrypt", salt_length: int = 16
+ ) -> str:
+-    """Hash a password with the given method and salt with a string of
+-    the given length. The format of the string returned includes the method
+-    that was used so that :func:`check_password_hash` can check the hash.
++    """Securely hash a password for storage. A password can be compared to a stored hash
++    using :func:`check_password_hash`.
+ 
+-    The format for the hashed string looks like this::
++    The following methods are supported:
+ 
+-        method$salt$hash
++    -   ``scrypt``, the default. The parameters are ``n``, ``r``, and ``p``, the default
++        is ``scrypt:32768:8:1``. See :func:`hashlib.scrypt`.
++    -   ``pbkdf2``, less secure. The parameters are ``hash_method`` and ``iterations``,
++        the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.
+ 
+-    This method can **not** generate unsalted passwords but it is possible
+-    to set param method='plain' in order to enforce plaintext passwords.
+-    If a salt is used, hmac is used internally to salt the password.
++    Default parameters may be updated to reflect current guidelines, and methods may be
++    deprecated and removed if they are no longer considered secure. To migrate old
++    hashes, you may generate a new hash when checking an old hash, or you may contact
++    users with a link to reset their password.
+ 
+-    If PBKDF2 is wanted it can be enabled by setting the method to
+-    ``pbkdf2:method:iterations`` where iterations is optional::
++    :param password: The plaintext password.
++    :param method: The key derivation function and parameters.
++    :param salt_length: The number of characters to generate for the salt.
+ 
+-        pbkdf2:sha256:80000$salt$hash
+-        pbkdf2:sha256$salt$hash
++    .. versionchanged:: 2.3
++        Scrypt support was added.
+ 
+-    :param password: the password to hash.
+-    :param method: the hash method to use (one that hashlib supports). Can
+-                   optionally be in the format ``pbkdf2:method:iterations``
+-                   to enable PBKDF2.
+-    :param salt_length: the length of the salt in letters.
++    .. versionchanged:: 2.3
++        The default iterations for pbkdf2 was increased to 600,000.
++
++    .. versionchanged:: 2.3
++        All plain hashes are deprecated and will not be supported in Werkzeug 3.0.
+     """
+-    salt = gen_salt(salt_length) if method != "plain" else ""
++    salt = gen_salt(salt_length)
+     h, actual_method = _hash_internal(method, salt, password)
+     return f"{actual_method}${salt}${h}"

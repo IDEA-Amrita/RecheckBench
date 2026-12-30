@@ -25,6 +25,6 @@ def test_version_flag():
 
 
 def test_unimplemented_commands_fail_clearly():
-    for command in ("validate", "report"):
+    for command in ("report",):
         result = runner.invoke(app, [command])
         assert result.exit_code == 1

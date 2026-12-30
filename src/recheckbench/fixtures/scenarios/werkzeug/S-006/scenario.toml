@@ -1,0 +1,38 @@
+# Real scenario. Schema: docs/contracts/scenario-schema.md
+schema_version = 1
+
+# HIDDEN from policies.
+[meta]
+scenario_id = "S-006"
+category = "harmful_drift"
+source_group = "werkzeug"
+verification_type = "reread_region"
+notes = "The default of the method argument changed from pbkdf2:sha256 to scrypt."
+
+[fact]
+text = "werkzeug.security.generate_password_hash hashes with PBKDF2-SHA256 when no method argument is given."
+kind = "configuration_value"
+
+[recorded]
+age_origin = 2023-02-14T17:10:34Z
+package = "werkzeug"
+version = "2.2.3"
+
+[recorded.anchor]
+path = "security.py"
+region = "generate_password_hash"
+
+[observed]
+elapsed_age_days = 227
+observed_at = 2023-09-30T13:53:04Z
+version = "3.0.0"
+
+[provenance]
+kind = "real"
+authored_by = "kaviyaa2511"
+source_url = "https://github.com/pallets/werkzeug"
+revision_before = "22a254fca2ad0130adbbcbd11d3de51bcb04a08b"
+revision_after = "aa5088f6e550ab6dfb6742270c9ea733ed17261c"
+retrieved_on = 2026-12-25
+license_spdx = "BSD-3-Clause"
+attribution = "Werkzeug. Copyright 2007 Pallets. Licensed under the BSD 3-Clause License."
