@@ -24,7 +24,7 @@ S005 = SCENARIOS / "pluggy" / "S-005"
         (S005, Category.CONFLICTING_SIGNALS, FactKind.FILE_PATH, False),
     ],
 )
-def test_the_scenario_loads_with_an_old_fact_and_a_proposed_truth(
+def test_the_scenario_loads_with_an_old_fact_and_a_reviewed_truth(
     directory, category, kind, still_valid
 ):
     loaded = load_scenario(directory)
@@ -32,8 +32,8 @@ def test_the_scenario_loads_with_an_old_fact_and_a_proposed_truth(
     assert (meta.scenario_id, meta.source_group) == (directory.name, directory.parent.name)
     assert (meta.category, loaded.scenario.fact.kind) == (category, kind)
     assert loaded.truth.still_valid is still_valid
-    assert loaded.truth.review_status is ReviewStatus.TRUTH_PROPOSED
-    assert not loaded.truth.verified_by  # no second reviewer yet
+    assert loaded.truth.review_status is ReviewStatus.TRUTH_REVIEWED
+    assert loaded.truth.verified_by == ("Madhumitha-s28",)
     age = loaded.scenario.observed.elapsed_age_days
     assert age >= 180
     assert age == elapsed_days(
