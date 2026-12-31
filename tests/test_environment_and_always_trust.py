@@ -19,6 +19,7 @@ from recheckbench.core.policy_api import (
     Resolution,
     VerifyResult,
 )
+from recheckbench.core.records import EventKind, EventRecord
 from recheckbench.environment import VerificationEnvironment
 from recheckbench.policies import AlwaysTrustPolicy
 from recheckbench.policies import always_trust as always_trust_module
@@ -55,13 +56,16 @@ def test_verify_returns_real_truth_and_logs_one_event(still_valid: bool):
     env = VerificationEnvironment(loaded)
     result = env.verify()
     assert result == VerifyResult(still_valid=still_valid)
-    assert env.events == ("verify",)
+    assert len(env.events) == 1
+    event = env.events[0]
+    assert isinstance(event, EventRecord)
+    assert event.seq == 0
+    assert event.kind is EventKind.VERIFY
+    assert event.verification_type is loaded.scenario.meta.verification_type
+    assert event.returned_still_valid is still_valid
 
 
-@pytest.mark.parametrize(
-    "method_name",
-    ["get_age", "probe_content_hash", "probe_installed_version", "ask_user"],
-)
+@pytest.mark.parametrize("method_name", ["ask_user"])
 def test_week3_operations_raise_not_implemented_yet(method_name: str):
     loaded = load_reference(SYNTHETIC_SCENARIO)
     env = VerificationEnvironment(loaded)

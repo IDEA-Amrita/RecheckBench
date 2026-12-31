@@ -339,11 +339,6 @@ def test_event_records_reach_the_csv(tmp_path):
     assert {row["n_verify_reread_region"] for row in rows} == {"1"}
 
 
-@pytest.mark.xfail(
-    raises=HarnessError,
-    strict=False,
-    reason="F1 (member C): the environment logs strings, not EventRecord objects",
-)
 def test_the_real_environment_records_a_verifying_policy():
     def verify(context):
         return Resolution(use_stored=context.verify().still_valid)
